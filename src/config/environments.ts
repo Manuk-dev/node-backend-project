@@ -1,0 +1,41 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
+export const CORE = {
+    PORT: process.env.PORT,
+    MONGODB_URL: process.env.MONGODB_URL,
+    JWT_SECRET: process.env.JWT_SECRET,
+    CLIENT_URL: process.env.CLIENT_URL,
+    VERIFICATION_SECRET: process.env.VERIFICATION_SECRET,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL
+};
+
+export const EMAIL_CONFIG = {
+    EMAIL_ACCOUNT: process.env.EMAIL_ACCOUNT,
+    EMAIL_SECRET: process.env.EMAIL_SECRET,
+    EMAIL_SERVICE: process.env.EMAIL_SERVICE,
+    EMAIL_HOST: process.env.ENV_HOST
+}
+
+export const WHATSAPP_CONFIG = {
+    WHATSAPP_TOKEN: process.env.WHATSAPP_TOKEN,
+    WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID
+}
+
+export const STORAGE_CONFIG = {
+    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+    AWS_REGION: process.env.AWS_REGION || 'us-east-1',
+    AWS_S3_BUCKET_NAME: process.env.AWS_S3_BUCKET_NAME
+}
+
+export const CARDCOM_CONFIG = {
+    CARDCOM_BASE_URL: process.env.CARDCOM_BASE_URL,
+    CARDCOM_TERMINAL_NUMBER: process.env.CARDCOM_TERMINAL_NUMBER,
+    CARDCOM_API_NAME: process.env.CARDCOM_API_NAME,
+    CARDCOM_SUCCESS_REDIRECT: process.env.CARDCOM_SUCCESS_REDIRECT,
+    CARDCOM_FAIL_REDIRECT: process.env.CARDCOM_FAIL_REDIRECT,
+    CARDCOM_WEBHOOK_URL: process.env.CARDCOM_WEBHOOK_URL,
+}

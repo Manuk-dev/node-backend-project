@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URL")
+}
+
+model User {
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  surname        String
+  email          String         @unique
+  phoneNumber    String
+  password       String?
+  googleId       String?        @unique
+  provider       String?
+  subscription   Package?       @relation(fields: [subscriptionId], references: [id])
+  subscriptionId String?        @db.ObjectId
+  clients        Client[]
+  tracksSent     Track[]        @relation("TracksFromUser")
+  signature      Bytes?
+  isVerified     Boolean        @default(false)
+  isAdmin        Boolean        @default(false)
+  notifications  Notification[]
+  createdAt      DateTime       @default(now())
+  Payment        Payment[]
+  Subscriptions  Subscription[]
+}
+
+model Package {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  price         Int?
+  contactLimit  Int
+  documentLimit Int
+  users         User[]
+  description   Json
+  interval      PackageInterval
+  createdAt     DateTime        @default(now())
+  Payment       Payment[]
+  subscription  Subscription[]
+}
+
+model Client {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String?
+  whatsApp  String?
+  isSaved   Boolean?
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String   @db.ObjectId
+  tracksTo  Track[]  @relation("TracksToClient")
+  Fields    Field[]
+  createdAt DateTime @default(now())
+}
+
+model Task {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  sentTime      DateTime?
+  fileId        String         @db.ObjectId
+  file          File           @relation(fields: [fileId], references: [id])
+  fields        Field[]
+  tracks        Track[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+}
+
+model Track {
+  id          String            @id @default(auto()) @map("_id") @db.ObjectId
+  status      TrackStatus
+  from        User              @relation("TracksFromUser", fields: [fromId], references: [id])
+  fromId      String            @db.ObjectId
+  to          Client            @relation("TracksToClient", fields: [toId], references: [id])
+  toId        String            @db.ObjectId
+  statusTimes TrackStatusTime[]
+  task        Task?             @relation(fields: [taskId], references: [id])
+  taskId      String?           @db.ObjectId
+  createdAt   DateTime          @default(now())
+}
+
+model TrackStatusTime {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  track     Track       @relation(fields: [trackId], references: [id])
+  trackId   String      @db.ObjectId
+  status    TrackStatus
+  time      DateTime
+  createdAt DateTime    @default(now())
+}
+
+model Template {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  fileId    String   @db.ObjectId
+  folderId  String   @db.ObjectId
+  name      String
+  file      File     @relation(fields: [fileId], references: [id])
+  folder    Folder   @relation(fields: [folderId], references: [id])
+  fields    Field[]
+  createdAt DateTime @default(now())
+}
+
+model Field {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  label      String
+  type       FieldType
+  height     Float
+  width      Float
+  x          Float
+  y          Float
+  receiverId String?   @db.ObjectId
+  receiver   Client?   @relation(fields: [receiverId], references: [id])
+  templateId String?   @db.ObjectId
+  value      String?
+  Task       Task?     @relation(fields: [taskId], references: [id])
+  taskId     String?   @db.ObjectId
+  sendType   SendType?
+  template   Template? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  page       Int
+}
+
+model File {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  path      String
+  name      String
+  templates Template[]
+  folderId  String?    @db.ObjectId
+  folder    Folder?    @relation(fields: [folderId], references: [id])
+  task      Task[]
+  createdAt DateTime   @default(now())
+}
+
+model Folder {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  name     String
+  parentId String?  @db.ObjectId
+  parent   Folder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children Folder[] @relation("FolderHierarchy")
+
+  files File[]
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  Template  Template[]
+}
+
+model Notification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  taskId    String?  @db.ObjectId
+  task      Task?    @relation(fields: [taskId], references: [id])
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String        @db.ObjectId
+  user         User          @relation(fields: [userId], references: [id])
+  packageId    String        @db.ObjectId
+  package      Package       @relation(fields: [packageId], references: [id])
+  amount       Float
+  currency     String        @default("USD")
+  status       PaymentStatus
+  createdAt    DateTime      @default(now())
+  lowProfileId String
+  returnValue  String
+  isVerify     Boolean       @default(false)
+}
+
+model Subscription {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  user          User     @relation(fields: [userId], references: [id])
+  userId        String   @db.ObjectId
+  package       Package  @relation(fields: [packageId], references: [id])
+  packageId     String   @db.ObjectId
+  startDate     DateTime
+  endDate       DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  isActive      Boolean  @default(false)
+  lowProfileId  String?
+  documentLimit Int
+  contactLimit  Int
+}
+
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+  refunded
+  expired
+}
+
+enum FieldType {
+  signature
+  date
+  checkbox
+  freeText
+}
+
+enum TrackStatus {
+  sent
+  scheduled
+  viewed
+  signed
+  canceled
+}
+
+enum SendType {
+  email
+  whatsApp
+}
+
+enum PackageInterval {
+  month
+  yeah
+  week
+  day
+}

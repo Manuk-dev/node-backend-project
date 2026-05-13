@@ -1,0 +1,55 @@
+# Node modules
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by testing tools
+coverage/
+
+# Output of TypeScript build
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.test
+.env.*.local
+
+# Editor directories and files
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# ESLint cache
+.eslintcache
+
+# Prettier ignore
+.prettierignore
+
+# Mac system files
+.DS_Store
+
+# Optional: yarn and npm lock files (depending on which one you use)
+# yarn.lock
+# package-lock.json
+
+# Optional: local-only configuration
+*.local.*
+
+# env
+.env
+.env.*
+
